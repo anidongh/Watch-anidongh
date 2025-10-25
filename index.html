@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anidongh - Anime & Donghua Streaming</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #e50914;
+            --secondary-color: #141414;
+            --text-color: #ffffff;
+            --accent-color: #4d4dff;
+            --dark-bg: #0f0f0f;
+            --card-bg: #1a1a1a;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            background-color: rgba(0, 0, 0, 0.9);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .menu-toggle {
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            width: 30px;
+            height: 25px;
+            justify-content: space-between;
+        }
+
+        .menu-toggle span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: var(--text-color);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 8px 15px;
+            width: 300px;
+        }
+
+        .search-container input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-color);
+            width: 100%;
+            padding: 5px 10px;
+            font-size: 1rem;
+        }
+
+        .search-container i {
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background-color: var(--secondary-color);
+            z-index: 999;
+            transition: all 0.4s ease;
+            padding-top: 80px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0 20px;
+        }
+
+        .sidebar ul li {
+            margin-bottom: 15px;
+        }
+
+        .sidebar ul li a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar ul li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar ul li a i {
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 998;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Main Content Styles */
+        main {
+            margin-top: 80px;
+            padding: 20px 5%;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--text-color);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+        }
+
+        /* Video Grid Styles */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .video-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 15px;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .video-stats {
+            display: flex;
+            justify-content: space-between;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--secondary-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: color 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .nav-btn.active, .nav-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-btn i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        /* Video Player Page */
+        .video-player-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--dark-bg);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .video-player-page.active {
+            display: flex;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .player-header .logo {
+            font-size: 1.8rem;
+        }
+
+        .close-player {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .video-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .video-player {
+            width: 90%;
+            max-width: 1200px;
+            height: auto;
+            max-height: 80vh;
+            background-color: #000;
+        }
+
+        .player-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-left, .control-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .player-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            margin: 0 10px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 5px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            margin: 0 20px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            width: 0%;
+        }
+
+        .video-details {
+            padding: 20px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .video-player-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .video-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+
+        .video-actions {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .action-btn i {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        .video-description {
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Special Pages Styles */
+        .trending-banner {
+            background: linear-gradient(135deg, #e50914, #ff6b6b);
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .trending-banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .trending-banner p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .clear-history {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .favorites-banner {
+            background: linear-gradient(135deg, #ff6b6b, #e50914);
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .favorites-banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .favorites-banner p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .settings-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .settings-info p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .select-box {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            min-width: 150px;
+        }
+
+        .button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .button.danger {
+            background-color: #dc3545;
+        }
+
+        .about-hero {
+            text-align: center;
+            padding: 50px 0;
+            background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+
+        .about-hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .about-hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #aaa;
+            background-color: var(--secondary-color);
+            margin-top: 40px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .search-container {
+                width: 200px;
+            }
+            
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+            
+            .sidebar {
+                width: 250px;
+                left: -250px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .logo {
+                font-size: 1.8rem;
+            }
+            
+            .search-container {
+                width: 150px;
+            }
+            
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="logo">ANIDONGH</div>
+        <div class="search-container">
+            <input type="text" placeholder="Search" id="search-input">
+            <i class="fas fa-search" id="search-btn"></i>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="#" class="sidebar-link" data-page="home-page"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="#" class="sidebar-link" data-page="trending-page"><i class="fas fa-fire"></i> Trending</a></li>
+            <li><a href="#" class="sidebar-link" data-page="history-page"><i class="fas fa-history"></i> History</a></li>
+            <li><a href="#" class="sidebar-link" data-page="favorites-page"><i class="fas fa-heart"></i> Favorites</a></li>
+            <li><a href="#" class="sidebar-link" data-page="settings-page"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="#" class="sidebar-link" data-page="about-page"><i class="fas fa-info-circle"></i> About</a></li>
+        </ul>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Home Page -->
+        <section id="home-page" class="page-section active">
+            <h2 class="section-title">Home</h2>
+            <div class="video-grid" id="home-videos">
+                <!-- Videos will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Latest Videos Page -->
+        <section id="latest-page" class="page-section">
+            <h2 class="section-title">Latest Videos</h2>
+            <div class="video-grid" id="latest-videos">
+                <!-- Videos will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Top Videos Page -->
+        <section id="top-page" class="page-section">
+            <h2 class="section-title">Top Videos</h2>
+            <div class="video-grid" id="top-videos">
+                <!-- Videos will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Trending Page -->
+        <section id="trending-page" class="page-section">
+            <div class="trending-banner">
+                <h1><i class="fas fa-fire"></i> Trending Now</h1>
+                <p>Most popular videos this week</p>
+            </div>
+            <h2 class="section-title">Hot Videos</h2>
+            <div class="video-grid" id="trending-videos">
+                <!-- Trending videos will be loaded by JavaScript -->
+            </div>
+        </section>
+
+        <!-- History Page -->
+        <section id="history-page" class="page-section">
+            <div class="history-header">
+                <h2 class="section-title">Watch History</h2>
+                <button class="clear-history" id="clear-history">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+            </div>
+            <div class="video-grid" id="history-videos">
+                <!-- History videos will be loaded by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Favorites Page -->
+        <section id="favorites-page" class="page-section">
+            <div class="favorites-banner">
+                <h1><i class="fas fa-heart"></i> Your Favorites</h1>
+                <p>All your loved videos in one place</p>
+            </div>
+            <h2 class="section-title">Favorite Videos</h2>
+            <div class="video-grid" id="favorites-videos">
+                <!-- Favorite videos will be loaded by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Settings Page -->
+        <section id="settings-page" class="page-section">
+            <div class="settings-container">
+                <h2 class="section-title">Settings</h2>
+                
+                <div class="settings-card">
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <h3>Dark Mode</h3>
+                            <p>Enable dark theme for better viewing</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="dark-mode">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <h3>Auto-play</h3>
+                            <p>Automatically play next video</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="auto-play">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <h3>Notifications</h3>
+                            <p>Receive updates about new content</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="notifications">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <h2 class="section-title">Video Settings</h2>
+                
+                <div class="settings-card">
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <h3>Video Quality</h3>
+                            <p>Choose your preferred video quality</p>
+                        </div>
+                        <select class="select-box" id="video-quality">
+                            <option>Auto</option>
+                            <option>1080p</option>
+                            <option>720p</option>
+                            <option>480p</option>
+                        </select>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <h3>Download Quality</h3>
+                            <p>Quality for offline videos</p>
+                        </div>
+                        <select class="select-box" id="download-quality">
+                            <option>720p</option>
+                            <option>480p</option>
+                            <option>360p</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h2 class="section-title">Account</h2>
+                
+                <div class="settings-card">
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <h3>Clear Watch History</h3>
+                            <p>Remove all videos from your history</p>
+                        </div>
+                        <button class="button" id="clear-history-btn">Clear</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <h3>Delete Account</h3>
+                            <p>Permanently delete your account</p>
+                        </div>
+                        <button class="button danger" id="delete-account-btn">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Page -->
+        <section id="about-page" class="page-section">
+            <div class="about-hero">
+                <h1>About Anidongh</h1>
+                <p>Your ultimate destination for Anime and Donghua streaming. Experience the best of Japanese and Chinese animation in one platform.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <h3>High Quality Streaming</h3>
+                    <p>Enjoy your favorite anime and donghua in crystal clear HD quality with minimal buffering.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Multi-Platform Support</h3>
+                    <p>Watch on any device - desktop, tablet, or mobile with our responsive design.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <h3>Offline Viewing</h3>
+                    <p>Download your favorite episodes and watch them anytime, anywhere.</p>
+                </div>
+            </div>
+
+            <div class="section-title">Our Mission</div>
+            <div class="settings-card">
+                <p style="line-height: 1.6; color: #ccc; text-align: center;">
+                    At Anidongh, we're passionate about bringing the best anime and donghua content to fans worldwide. 
+                    Our mission is to create a seamless streaming experience with high-quality video, intuitive design, 
+                    and a community-driven platform that celebrates the art of animation.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-btn active" data-page="home-page">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="#" class="nav-btn" data-page="latest-page">
+            <i class="fas fa-clock"></i>
+            <span>Latest</span>
+        </a>
+        <a href="#" class="nav-btn" data-page="top-page">
+            <i class="fas fa-chart-line"></i>
+            <span>Top</span>
+        </a>
+    </div>
+
+    <!-- Video Player Page -->
+    <div class="video-player-page" id="video-player-page">
+        <div class="player-header">
+            <div class="logo">ANIDONGH</div>
+            <button class="close-player" id="close-player">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="video-container">
+            <video class="video-player" id="video-player" controls>
+                <!-- Video source will be set by JavaScript -->
+            </video>
+            <div class="player-controls">
+                <div class="control-left">
+                    <button class="player-btn" id="play-pause">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="player-btn" id="mute">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div class="progress-bar" id="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                    <span id="current-time">0:00</span> / <span id="duration">0:00</span>
+                </div>
+                <div class="control-right">
+                    <button class="player-btn" id="pip">
+                        <i class="fas fa-compress"></i>
+                    </button>
+                    <button class="player-btn" id="fullscreen">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="video-details">
+            <h2 class="video-player-title" id="video-player-title">Video Title</h2>
+            <div class="video-meta">
+                <span id="video-views">0 views</span>
+                <span id="video-date">Uploaded on Jan 1, 2023</span>
+            </div>
+            <div class="video-actions">
+                <button class="action-btn" id="like-btn">
+                    <i class="far fa-thumbs-up"></i>
+                    <span id="like-count">0</span>
+                </button>
+                <button class="action-btn" id="dislike-btn">
+                    <i class="far fa-thumbs-down"></i>
+                    <span id="dislike-count">0</span>
+                </button>
+                <button class="action-btn" id="save-btn">
+                    <i class="far fa-bookmark"></i>
+                    <span>Save</span>
+                </button>
+                <button class="action-btn">
+                    <i class="fas fa-share"></i>
+                    <span>Share</span>
+                </button>
+            </div>
+            <div class="video-description" id="video-description">
+                Video description will appear here.
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Copyright &copy; 2023 Created by Shahib</p>
+    </footer>
+
+    <script>
+        // Sample video data
+        const videoData = [
+            
+        ];
+
+        // DOM Elements
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+        const pageSections = document.querySelectorAll('.page-section');
+        const videoPlayerPage = document.getElementById('video-player-page');
+        const closePlayer = document.getElementById('close-player');
+        const videoPlayer = document.getElementById('video-player');
+        const playPauseBtn = document.getElementById('play-pause');
+        const muteBtn = document.getElementById('mute');
+        const progressBar = document.getElementById('progress-bar');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const fullscreenBtn = document.getElementById('fullscreen');
+        const pipBtn = document.getElementById('pip');
+        const likeBtn = document.getElementById('like-btn');
+        const dislikeBtn = document.getElementById('dislike-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const likeCount = document.getElementById('like-count');
+        const dislikeCount = document.getElementById('dislike-count');
+        const videoPlayerTitle = document.getElementById('video-player-title');
+        const videoViews = document.getElementById('video-views');
+        const videoDate = document.getElementById('video-date');
+        const videoDescription = document.getElementById('video-description');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const clearHistoryBtn = document.getElementById('clear-history');
+        const clearHistorySettingsBtn = document.getElementById('clear-history-btn');
+        const deleteAccountBtn = document.getElementById('delete-account-btn');
+
+        // Current video data
+        let currentVideo = null;
+        let favoriteVideos = JSON.parse(localStorage.getItem('favoriteVideos')) || [];
+        let watchHistory = JSON.parse(localStorage.getItem('watchHistory')) || [];
+
+        // Initialize the website
+        function init() {
+            // Populate video grids
+            populateVideoGrid('home-videos', videoData);
+            populateVideoGrid('latest-videos', videoData.slice().sort((a, b) => new Date(b.date) - new Date(a.date)));
+            populateVideoGrid('top-videos', videoData.slice().sort((a, b) => parseInt(b.views) - parseInt(a.views)));
+            populateVideoGrid('trending-videos', videoData.slice().sort((a, b) => parseInt(b.views) - parseInt(a.views)).slice(0, 4));
+            populateHistoryGrid();
+            populateFavoritesGrid();
+            
+            // Add event listeners
+            menuToggle.addEventListener('click', toggleSidebar);
+            overlay.addEventListener('click', toggleSidebar);
+            
+            // Navigation buttons
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    switchPage(pageId);
+                    
+                    // Update active nav button
+                    navBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Close sidebar if open
+                    toggleSidebar();
+                });
+            });
+            
+            // Sidebar links
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    switchPage(pageId);
+                    
+                    // Update active nav button for main pages
+                    if (pageId === 'home-page' || pageId === 'latest-page' || pageId === 'top-page') {
+                        navBtns.forEach(b => b.classList.remove('active'));
+                        document.querySelector(`.nav-btn[data-page="${pageId}"]`).classList.add('active');
+                    }
+                    
+                    // Close sidebar
+                    toggleSidebar();
+                });
+            });
+            
+            // Video player
+            closePlayer.addEventListener('click', closeVideoPlayer);
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            muteBtn.addEventListener('click', toggleMute);
+            videoPlayer.addEventListener('timeupdate', updateProgress);
+            progressBar.addEventListener('click', setProgress);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            pipBtn.addEventListener('click', togglePip);
+            likeBtn.addEventListener('click', likeVideo);
+            dislikeBtn.addEventListener('click', dislikeVideo);
+            saveBtn.addEventListener('click', toggleSaveVideo);
+            
+            // Search functionality
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // History and settings
+            clearHistoryBtn.addEventListener('click', clearHistory);
+            clearHistorySettingsBtn.addEventListener('click', clearHistory);
+            deleteAccountBtn.addEventListener('click', deleteAccount);
+            
+            // Video player events
+            videoPlayer.addEventListener('play', () => {
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            });
+            
+            videoPlayer.addEventListener('pause', () => {
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+            
+            videoPlayer.addEventListener('loadedmetadata', () => {
+                durationEl.textContent = formatTime(videoPlayer.duration);
+            });
+        }
+
+        // Populate video grid with data
+        function populateVideoGrid(gridId, videos) {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            
+            if (videos.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <i class="fas fa-video-slash" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                        <h3>No videos found</h3>
+                        <p>Try searching for something else</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            videos.forEach(video => {
+                const videoCard = document.createElement('div');
+                videoCard.className = 'video-card';
+                videoCard.setAttribute('data-id', video.id);
+                
+                videoCard.innerHTML = `
+                    <img src="${video.thumbnail}" alt="${video.title}" class="video-thumbnail">
+                    <div class="video-info">
+                        <h3 class="video-title">${video.title}</h3>
+                        <div class="video-stats">
+                            <span>${video.views} views</span>
+                            <span>${video.date}</span>
+                        </div>
+                    </div>
+                `;
+                
+                videoCard.addEventListener('click', () => openVideoPlayer(video));
+                grid.appendChild(videoCard);
+            });
+        }
+
+        // Populate history grid
+        function populateHistoryGrid() {
+            const grid = document.getElementById('history-videos');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            
+            if (watchHistory.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <i class="fas fa-history" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                        <h3>No watch history yet</h3>
+                        <p>Start watching videos to see them here</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Get video details from videoData based on IDs in watchHistory
+            const historyVideos = watchHistory.map(historyItem => {
+                return videoData.find(video => video.id === historyItem.videoId);
+            }).filter(video => video); // Remove undefined entries
+            
+            historyVideos.forEach(video => {
+                const videoCard = document.createElement('div');
+                videoCard.className = 'video-card';
+                videoCard.setAttribute('data-id', video.id);
+                
+                videoCard.innerHTML = `
+                    <img src="${video.thumbnail}" alt="${video.title}" class="video-thumbnail">
+                    <div class="video-info">
+                        <h3 class="video-title">${video.title}</h3>
+                        <div class="video-stats">
+                            <span>${video.views} views</span>
+                            <span>${video.date}</span>
+                        </div>
+                    </div>
+                `;
+                
+                videoCard.addEventListener('click', () => openVideoPlayer(video));
+                grid.appendChild(videoCard);
+            });
+        }
+
+        // Populate favorites grid
+        function populateFavoritesGrid() {
+            const grid = document.getElementById('favorites-videos');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            
+            if (favoriteVideos.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <i class="far fa-heart" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                        <h3>No favorites yet</h3>
+                        <p>Start adding videos to your favorites</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Get video details from videoData based on IDs in favoriteVideos
+            const favVideos = favoriteVideos.map(favId => {
+                return videoData.find(video => video.id === favId);
+            }).filter(video => video); // Remove undefined entries
+            
+            favVideos.forEach(video => {
+                const videoCard = document.createElement('div');
+                videoCard.className = 'video-card';
+                videoCard.setAttribute('data-id', video.id);
+                
+                videoCard.innerHTML = `
+                    <img src="${video.thumbnail}" alt="${video.title}" class="video-thumbnail">
+                    <div class="video-info">
+                        <h3 class="video-title">${video.title}</h3>
+                        <div class="video-stats">
+                            <span>${video.views} views</span>
+                            <span>${video.date}</span>
+                        </div>
+                    </div>
+                `;
+                
+                videoCard.addEventListener('click', () => openVideoPlayer(video));
+                grid.appendChild(videoCard);
+            });
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // Switch between pages
+        function switchPage(pageId) {
+            pageSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Open video player
+        function openVideoPlayer(video) {
+            currentVideo = video;
+            videoPlayer.src = video.src;
+            videoPlayerTitle.textContent = video.title;
+            videoViews.textContent = `${video.views} views`;
+            videoDate.textContent = `Uploaded on ${formatDate(video.date)}`;
+            videoDescription.textContent = video.description;
+            likeCount.textContent = formatCount(video.likes);
+            dislikeCount.textContent = formatCount(video.dislikes);
+            
+            // Update save button based on whether video is in favorites
+            const isFavorite = favoriteVideos.includes(video.id);
+            saveBtn.innerHTML = isFavorite ? 
+                '<i class="fas fa-bookmark"></i><span>Saved</span>' : 
+                '<i class="far fa-bookmark"></i><span>Save</span>';
+            
+            videoPlayerPage.classList.add('active');
+            
+            // Reset like/dislike buttons
+            likeBtn.innerHTML = '<i class="far fa-thumbs-up"></i><span id="like-count">' + formatCount(video.likes) + '</span>';
+            dislikeBtn.innerHTML = '<i class="far fa-thumbs-down"></i><span id="dislike-count">' + formatCount(video.dislikes) + '</span>';
+            
+            // Add to watch history
+            addToHistory(video.id);
+        }
+
+        // Add video to watch history
+        function addToHistory(videoId) {
+            // Check if video is already in history
+            const existingIndex = watchHistory.findIndex(item => item.videoId === videoId);
+            
+            if (existingIndex > -1) {
+                // Update timestamp if already exists
+                watchHistory[existingIndex].timestamp = new Date().toISOString();
+            } else {
+                // Add new entry
+                watchHistory.unshift({
+                    videoId: videoId,
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Keep only last 50 items
+                if (watchHistory.length > 50) {
+                    watchHistory = watchHistory.slice(0, 50);
+                }
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('watchHistory', JSON.stringify(watchHistory));
+        }
+
+        // Close video player
+        function closeVideoPlayer() {
+            videoPlayerPage.classList.remove('active');
+            videoPlayer.pause();
+        }
+
+        // Toggle play/pause
+        function togglePlayPause() {
+            if (videoPlayer.paused) {
+                videoPlayer.play();
+            } else {
+                videoPlayer.pause();
+            }
+        }
+
+        // Toggle mute
+        function toggleMute() {
+            videoPlayer.muted = !videoPlayer.muted;
+            muteBtn.innerHTML = videoPlayer.muted ? 
+                '<i class="fas fa-volume-mute"></i>' : 
+                '<i class="fas fa-volume-up"></i>';
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const percent = (videoPlayer.currentTime / videoPlayer.duration) * 100;
+            progress.style.width = `${percent}%`;
+            currentTimeEl.textContent = formatTime(videoPlayer.currentTime);
+        }
+
+        // Set progress on click
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = videoPlayer.duration;
+            
+            videoPlayer.currentTime = (clickX / width) * duration;
+        }
+
+        // Toggle fullscreen
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                videoPlayerPage.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+                }
+            }
+        }
+
+        // Toggle picture-in-picture
+        function togglePip() {
+            if (document.pictureInPictureElement) {
+                document.exitPictureInPicture();
+            } else if (document.pictureInPictureEnabled) {
+                videoPlayer.requestPictureInPicture();
+            }
+        }
+
+        // Like video
+        function likeVideo() {
+            if (currentVideo) {
+                currentVideo.likes++;
+                likeCount.textContent = formatCount(currentVideo.likes);
+                likeBtn.innerHTML = '<i class="fas fa-thumbs-up"></i><span id="like-count">' + formatCount(currentVideo.likes) + '</span>';
+            }
+        }
+
+        // Dislike video
+        function dislikeVideo() {
+            if (currentVideo) {
+                currentVideo.dislikes++;
+                dislikeCount.textContent = formatCount(currentVideo.dislikes);
+                dislikeBtn.innerHTML = '<i class="fas fa-thumbs-down"></i><span id="dislike-count">' + formatCount(currentVideo.dislikes) + '</span>';
+            }
+        }
+
+        // Toggle save video to favorites
+        function toggleSaveVideo() {
+            if (currentVideo) {
+                const videoId = currentVideo.id;
+                const isFavorite = favoriteVideos.includes(videoId);
+                
+                if (isFavorite) {
+                    // Remove from favorites
+                    favoriteVideos = favoriteVideos.filter(id => id !== videoId);
+                    saveBtn.innerHTML = '<i class="far fa-bookmark"></i><span>Save</span>';
+                } else {
+                    // Add to favorites
+                    favoriteVideos.push(videoId);
+                    saveBtn.innerHTML = '<i class="fas fa-bookmark"></i><span>Saved</span>';
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('favoriteVideos', JSON.stringify(favoriteVideos));
+                
+                // Update favorites grid if we're on the favorites page
+                if (document.getElementById('favorites-page').classList.contains('active')) {
+                    populateFavoritesGrid();
+                }
+            }
+        }
+
+        // Perform search
+        function performSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            
+            if (query === '') {
+                // If search is empty, show all videos
+                populateVideoGrid('home-videos', videoData);
+                return;
+            }
+            
+            // Filter videos based on search query
+            const filteredVideos = videoData.filter(video => 
+                video.title.toLowerCase().includes(query) ||
+                video.description.toLowerCase().includes(query)
+            );
+            
+            // Show search results on home page
+            switchPage('home-page');
+            populateVideoGrid('home-videos', filteredVideos);
+            
+            // Update active nav button
+            navBtns.forEach(b => b.classList.remove('active'));
+            document.querySelector('.nav-btn[data-page="home-page"]').classList.add('active');
+        }
+
+        // Clear watch history
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear your watch history?')) {
+                watchHistory = [];
+                localStorage.setItem('watchHistory', JSON.stringify(watchHistory));
+                populateHistoryGrid();
+                alert('Watch history cleared successfully!');
+            }
+        }
+
+        // Delete account
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                // Clear all user data
+                localStorage.removeItem('favoriteVideos');
+                localStorage.removeItem('watchHistory');
+                favoriteVideos = [];
+                watchHistory = [];
+                
+                // Refresh the grids
+                populateFavoritesGrid();
+                populateHistoryGrid();
+                
+                alert('Account deletion process started. You will receive a confirmation email.');
+            }
+        }
+
+        // Format time (seconds to MM:SS)
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        // Format count (e.g., 125000 to 125K)
+        function formatCount(count) {
+            if (count >= 1000000) {
+                return (count / 1000000).toFixed(1) + 'M';
+            } else if (count >= 1000) {
+                return (count / 1000).toFixed(1) + 'K';
+            }
+            return count;
+        }
+
+        // Initialize the website when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
